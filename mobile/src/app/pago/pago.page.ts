@@ -80,9 +80,9 @@ export class PagoPage {
         appearance: {
           theme: 'night',
           variables: {
-            colorPrimary: '#e07a5f',
-            colorBackground: '#121212',
-            colorText: '#ffffff',
+            colorPrimary: '#e6bf7c',
+            colorBackground: '#0b121c',
+            colorText: '#f7f5ef',
             fontFamily: 'system-ui, sans-serif',
           },
         },

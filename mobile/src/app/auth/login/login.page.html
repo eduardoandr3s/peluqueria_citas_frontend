@@ -1,33 +1,41 @@
-<ion-content class="ion-padding login-content">
+<ion-content class="auth-content login-content">
+  <div class="portada" aria-hidden="true"></div>
   <div class="logo-area">
     <img src="assets/logo.png" [alt]="nombreNegocio()" class="logo-img" />
+    <h1>Bienvenido</h1>
+    <p>Inicia sesión para gestionar tus citas</p>
   </div>
 
   <form [formGroup]="form" (ngSubmit)="login()">
     <ion-item>
       <ion-input
-        label="Email"
-        labelPlacement="floating"
+        label="Correo electrónico"
+        labelPlacement="stacked"
         type="email"
+        placeholder="tucorreo@ejemplo.com"
         formControlName="email"
         autocomplete="email"
-      ></ion-input>
+      >
+        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
     </ion-item>
 
     <ion-item>
       <ion-input
         label="Contraseña"
-        labelPlacement="floating"
+        labelPlacement="stacked"
         type="password"
+        placeholder="••••••••"
         formControlName="password"
         autocomplete="current-password"
       >
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
         <ion-input-password-toggle slot="end"></ion-input-password-toggle>
       </ion-input>
     </ion-item>
 
     @if (error()) {
-      <ion-note color="danger" class="error-note">{{ error() }}</ion-note>
+      <ion-note color="danger" class="error-note" role="alert">{{ error() }}</ion-note>
     }
 
     <ion-button
@@ -40,6 +48,7 @@
         <ion-spinner name="crescent"></ion-spinner>
       } @else {
         Iniciar sesión
+        <ion-icon slot="end" name="arrow-forward-outline" aria-hidden="true"></ion-icon>
       }
     </ion-button>
   </form>
@@ -74,21 +83,16 @@
     <a routerLink="/auth/register">Regístrate</a>
   </p>
 
-  <!--
-    Las dos salidas del login que no piden cuenta. Sus endpoints son publicos a proposito
-    —el asistente responde precios y horario, y el CV del equipo es lo que se mira ANTES de
-    registrarse— y sin estos enlaces nadie llegaria a esas rutas, porque todo /tabs exige
-    sesion.
-  -->
-  <p class="register-link">
-    ¿Solo quieres preguntar algo?
-    <a routerLink="/asistente">Habla con el asistente</a>
-  </p>
-
-  @if (conEquipo()) {
-    <p class="register-link">
-      ¿Quieres ver quién te atenderá?
-      <a routerLink="/equipo">Conoce al equipo</a>
-    </p>
-  }
+  <nav aria-label="Sin iniciar sesión">
+    <a routerLink="/asistente">
+      <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+      Habla con el asistente
+    </a>
+    @if (conEquipo()) {
+      <a routerLink="/equipo">
+        <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        Conoce al equipo
+      </a>
+    }
+  </nav>
 </ion-content>

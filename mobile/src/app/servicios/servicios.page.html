@@ -71,12 +71,13 @@
           <ion-card-content>
             <div class="servicio-meta">
               <span class="precio">{{ formatPrecio(servicio.precio) }}</span>
-              <span class="duracion">⏱ {{ formatDuracion(servicio.duracion) }}</span>
+              <span class="duracion"><ion-icon name="time-outline" aria-hidden="true"></ion-icon> {{ formatDuracion(servicio.duracion) }}</span>
             </div>
             <!-- El personal consulta el catalogo, no agenda: esa ruta es de /tabs. -->
             @if (!esStaff()) {
               <ion-button expand="block" (click)="agendar(servicio)">
                 Agendar
+                <ion-icon slot="end" name="arrow-forward-outline" aria-hidden="true"></ion-icon>
               </ion-button>
             }
           </ion-card-content>

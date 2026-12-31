@@ -70,6 +70,28 @@ function setup(opts: {
 }
 
 describe('AgendarPage', () => {
+  it('marca solo la hora elegida y borra la selección al cambiar de día', () => {
+    setup({ servicioIdQuery: '1' });
+    const fixture = TestBed.createComponent(AgendarPage);
+    fixture.detectChanges();
+    fixture.componentInstance.onFechaChange('2026-07-01');
+    fixture.detectChanges();
+    const seleccion = () => Array.from(
+      fixture.nativeElement.querySelectorAll('.slots-grid button[aria-pressed="true"]'),
+      (el: HTMLElement) => el.textContent?.trim(),
+    );
+    const botones = fixture.nativeElement.querySelectorAll('.slots-grid button');
+    botones[0].click();
+    fixture.detectChanges();
+    expect(seleccion()).toEqual(['09:00']);
+    botones[1].click();
+    fixture.detectChanges();
+    expect(seleccion()).toEqual(['09:30']);
+    fixture.componentInstance.onFechaChange('2026-07-02');
+    fixture.detectChanges();
+    expect(seleccion()).toEqual([]);
+  });
+
   it('ngOnInit preselecciona el servicio del query y carga solo activos', () => {
     const { c } = setup({ servicioIdQuery: '2' });
     c.ngOnInit();

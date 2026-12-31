@@ -21,7 +21,7 @@ import {
   IonIcon,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { imagesOutline, peopleOutline } from 'ionicons/icons';
+import { imagesOutline, peopleOutline, timeOutline, arrowForwardOutline } from 'ionicons/icons';
 import {
   AuthService,
   ModuloService,
@@ -66,7 +66,7 @@ export class ServiciosPage implements OnInit {
   readonly busqueda = signal('');
 
   constructor() {
-    addIcons({ imagesOutline, peopleOutline });
+    addIcons({ imagesOutline, peopleOutline, timeOutline, arrowForwardOutline });
   }
 
   /**

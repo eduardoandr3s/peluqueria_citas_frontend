@@ -12,7 +12,6 @@ import {
   IonLabel,
   IonButton,
   IonSpinner,
-  IonChip,
   IonNote,
   IonSelect,
   IonSelectOption,
@@ -26,6 +25,7 @@ import {
   PeluqueroService,
   Servicio,
   ServicioService,
+  formatearEuros,
   hoyIso,
   sumarMeses,
 } from '@peluqueria/core';
@@ -37,7 +37,7 @@ import {
   imports: [
     IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
     IonContent, IonItem, IonLabel, IonButton, IonSpinner,
-    IonChip, IonNote, IonSelect, IonSelectOption, IonDatetime,
+    IonNote, IonSelect, IonSelectOption, IonDatetime,
     FormsModule,
   ],
 })
@@ -52,6 +52,7 @@ export class AgendarPage implements OnInit {
   private readonly servicioService = inject(ServicioService);
   private readonly peluqueroService = inject(PeluqueroService);
 
+  readonly formatPrecio = formatearEuros;
   readonly servicios = signal<Servicio[]>([]);
   readonly peluqueros = signal<Peluquero[]>([]);
   readonly slots = signal<string[]>([]);

@@ -7,7 +7,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding auth-content">
   <form [formGroup]="form" (ngSubmit)="register()">
     <ion-item>
       <ion-input
@@ -21,7 +21,7 @@
 
     <ion-item>
       <ion-input
-        label="Email"
+        label="Correo electrónico"
         labelPlacement="floating"
         type="email"
         formControlName="email"

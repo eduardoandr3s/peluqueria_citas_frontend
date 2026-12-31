@@ -7,7 +7,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding auth-content">
   @if (enviado()) {
     <div class="mensaje-ok">
       <ion-text>
@@ -28,7 +28,7 @@
     <form [formGroup]="form" (ngSubmit)="recuperar()">
       <ion-item>
         <ion-input
-          label="Email"
+          label="Correo electrónico"
           labelPlacement="floating"
           type="email"
           formControlName="email"

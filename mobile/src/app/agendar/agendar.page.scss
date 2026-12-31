@@ -7,9 +7,16 @@ ion-item {
   overflow: hidden;
 }
 
+h2 {
+  font: 22px/1.2 var(--titulo);
+  margin: 12px 0;
+}
+
 ion-datetime {
-  margin-bottom: 4px;
-  border-radius: 8px;
+  --background: var(--ion-card-background);
+  margin: 0 auto 10px;
+  max-width: min(100%, 400px);
+  border-radius: 16px;
 }
 
 .cerrado-note {
@@ -32,15 +39,25 @@ ion-datetime {
 }
 
 .slots-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 8px;
 
-  ion-chip {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
+  button {
+    min-height: 46px;
+    background: var(--ion-card-background);
+    border: 1px solid var(--ion-border-color);
+    border-radius: 10px;
+    color: var(--ion-text-color);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
+
+    &[aria-pressed="true"] {
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
+      font-weight: 600;
+    }
   }
 }
 

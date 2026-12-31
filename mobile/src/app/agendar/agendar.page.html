@@ -15,7 +15,7 @@
       <p class="exito-sub">Redirigiendo a tus citas…</p>
     </div>
   } @else {
-    <!-- Selector de servicio -->
+    <h2>Servicio y profesional</h2>
     <ion-item>
       <ion-select
         label="Servicio"
@@ -26,7 +26,7 @@
       >
         @for (s of servicios(); track s.idServicio) {
           <ion-select-option [value]="s.idServicio">
-            {{ s.nombre }} — ${{ s.precio }}
+            {{ s.nombre }} — {{ formatPrecio(s.precio) }}
           </ion-select-option>
         }
       </ion-select>
@@ -61,9 +61,7 @@
     }
 
     <!-- Selector de fecha: los domingos y festivos salen deshabilitados -->
-    <ion-item lines="none">
-      <ion-label position="stacked">Fecha</ion-label>
-    </ion-item>
+    <h2>Elige una fecha</h2>
     <ion-datetime
       presentation="date"
       locale="es-ES"
@@ -74,7 +72,7 @@
       [isDateEnabled]="esFechaHabilitada()"
       (ionChange)="onFechaChange($event.detail.value)"
     ></ion-datetime>
-    <ion-note class="cerrado-note">Los domingos y festivos aparecen deshabilitados.</ion-note>
+    <ion-note class="cerrado-note">Los días de cierre aparecen deshabilitados.</ion-note>
 
     <!-- Slots disponibles -->
     @if (loadingSlots()) {
@@ -87,12 +85,12 @@
         <ion-label class="slots-label">Horarios disponibles</ion-label>
         <div class="slots-grid">
           @for (slot of slots(); track slot) {
-            <ion-chip
-              [color]="slotSeleccionado() === slot ? 'primary' : 'default'"
+            <button type="button"
+              [attr.aria-pressed]="slotSeleccionado() === slot"
               (click)="slotSeleccionado.set(slot)"
             >
               {{ slot }}
-            </ion-chip>
+            </button>
           }
         </div>
       </div>

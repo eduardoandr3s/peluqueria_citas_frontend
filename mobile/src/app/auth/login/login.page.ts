@@ -13,7 +13,7 @@ import {
   IonNote,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { fingerPrint } from 'ionicons/icons';
+import { fingerPrint, mailOutline, lockClosedOutline, peopleOutline, sparklesOutline, arrowForwardOutline } from 'ionicons/icons';
 import {
   AuthService,
   ModuloService,
@@ -80,7 +80,7 @@ export class LoginPage implements OnInit {
   readonly avisoBiometrico = signal('');
 
   constructor() {
-    addIcons({ fingerPrint });
+    addIcons({ fingerPrint, mailOutline, lockClosedOutline, peopleOutline, sparklesOutline, arrowForwardOutline });
   }
 
   async ngOnInit(): Promise<void> {

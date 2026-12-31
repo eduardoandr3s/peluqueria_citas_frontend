@@ -242,7 +242,8 @@ describe('ServiciosPage', () => {
         '40,00 €',
         '12,00 €',
       ]);
-      expect(textos(raiz, '.duracion')).toEqual(['⏱ 30 min', '⏱ 1h 30min', '⏱ 20 min']);
+      expect(textos(raiz, '.duracion')).toEqual(['30 min', '1h 30min', '20 min']);
+      expect(raiz.querySelectorAll('.duracion ion-icon[name="time-outline"]')).toHaveLength(3);
       // Y el mismo buscador: el filtrado ya se prueba arriba, aqui que se le pinta.
       expect(raiz.querySelector('ion-searchbar')).not.toBeNull();
     });
