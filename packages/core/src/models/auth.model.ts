@@ -1,5 +1,11 @@
 import { Rol } from './usuario.model';
 
+/**
+ * Longitud mínima de una contraseña **nueva**, la misma que exige la API. El login no la aplica:
+ * hay cuentas anteriores con contraseñas más cortas y tienen que poder entrar.
+ */
+export const PASSWORD_MIN = 8;
+
 /** Cuerpo de POST /api/auth/login (LoginRequestDTO). */
 export interface LoginRequest {
   email: string;

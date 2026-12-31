@@ -98,13 +98,24 @@ describe('AdminUsuariosPage', () => {
   });
 
   it('guardar (crear) con contraseña corta muestra formError', () => {
-    const { c } = setup();
+    const { c, usuarioSvc } = setup();
     c.abrirCrear();
     c.fNombre.set('Nuevo');
     c.fEmail.set('n@b.com');
-    c.fPassword.set('123');
+    c.fPassword.set('siete77');
     c.guardar();
-    expect(c.formError()).toContain('6 caracteres');
+    expect(c.formError()).toContain('8 caracteres');
+    expect(usuarioSvc.crear).not.toHaveBeenCalled();
+  });
+
+  it('guardar (editar) con contraseña corta muestra formError', () => {
+    const actualizar = vi.fn().mockReturnValue(of(OTRO));
+    const { c } = setup({ actualizar });
+    c.abrirEditar(OTRO);
+    c.fPassword.set('siete77');
+    c.guardar();
+    expect(c.formError()).toContain('8 caracteres');
+    expect(actualizar).not.toHaveBeenCalled();
   });
 
   it('guardar (crear) correcto llama a crear y recarga', () => {
@@ -113,10 +124,10 @@ describe('AdminUsuariosPage', () => {
     c.abrirCrear();
     c.fNombre.set('Nuevo');
     c.fEmail.set('n@b.com');
-    c.fPassword.set('secreta');
+    c.fPassword.set('secreta8');
     usuarioSvc.listar.mockClear();
     c.guardar();
-    expect(crear).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Nuevo', email: 'n@b.com', password: 'secreta' }));
+    expect(crear).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Nuevo', email: 'n@b.com', password: 'secreta8' }));
     expect(c.formOpen()).toBe(false);
     expect(usuarioSvc.listar).toHaveBeenCalled();
   });
@@ -137,7 +148,7 @@ describe('AdminUsuariosPage', () => {
     c.abrirCrear();
     c.fNombre.set('X');
     c.fEmail.set('x@b.com');
-    c.fPassword.set('secreta');
+    c.fPassword.set('secreta8');
     c.guardar();
     expect(c.formError()).toContain('Ya existe');
   });

@@ -101,7 +101,7 @@
       </ion-item>
       <ion-item>
         <ion-input
-          [label]="editando() ? 'Nueva contraseña (dejar vacío para no cambiar)' : 'Contraseña (mín. 6)'"
+          [label]="editando() ? 'Nueva contraseña (dejar vacío para no cambiar)' : 'Contraseña (mín. ' + passwordMin + ')'"
           labelPlacement="floating"
           type="password"
           [value]="fPassword()"

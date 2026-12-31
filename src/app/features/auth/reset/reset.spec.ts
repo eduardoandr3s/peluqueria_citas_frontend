@@ -29,7 +29,7 @@ describe('Reset', () => {
   it('no envía si las contraseñas no coinciden', () => {
     const resetPassword = vi.fn();
     const { c } = setup({ resetPassword }, 'tok-123');
-    c.form.setValue({ password: 'secreta', confirmar: 'distinta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'distinta' });
     c.onSubmit();
     expect(resetPassword).not.toHaveBeenCalled();
     expect(c.form.hasError('noCoincide')).toBe(true);
@@ -38,7 +38,7 @@ describe('Reset', () => {
   it('no envía si la contraseña es demasiado corta', () => {
     const resetPassword = vi.fn();
     const { c } = setup({ resetPassword }, 'tok-123');
-    c.form.setValue({ password: '123', confirmar: '123' });
+    c.form.setValue({ password: 'siete77', confirmar: 'siete77' });
     c.onSubmit();
     expect(resetPassword).not.toHaveBeenCalled();
   });
@@ -46,16 +46,16 @@ describe('Reset', () => {
   it('reset correcto marca completado', () => {
     const resetPassword = vi.fn().mockReturnValue(of({}));
     const { c } = setup({ resetPassword }, 'tok-123');
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.onSubmit();
-    expect(resetPassword).toHaveBeenCalledWith('tok-123', 'secreta');
+    expect(resetPassword).toHaveBeenCalledWith('tok-123', 'secreta8');
     expect(c.completado()).toBe(true);
   });
 
   it('un 400 muestra el mensaje del backend o uno por defecto', () => {
     const resetPassword = vi.fn().mockReturnValue(throwError(() => ({ status: 400, error: { error: 'Token caducado' } })));
     const { c } = setup({ resetPassword }, 'tok-123');
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.onSubmit();
     expect(c.errorMsg()).toBe('Token caducado');
     expect(c.completado()).toBe(false);
@@ -64,7 +64,7 @@ describe('Reset', () => {
   it('un 429 muestra el mensaje de demasiados intentos', () => {
     const resetPassword = vi.fn().mockReturnValue(throwError(() => ({ status: 429 })));
     const { c } = setup({ resetPassword }, 'tok-123');
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.onSubmit();
     expect(c.errorMsg()).toContain('Demasiados intentos');
   });

@@ -19,6 +19,7 @@ import {
   ModuloService,
   NegocioService,
   esAreaAjena,
+  esFalloDeConexion,
   rutaInternaSegura,
 } from '@peluqueria/core';
 import { BiometricService, UnlockResult } from '../../core/biometric.service';
@@ -97,7 +98,13 @@ export class LoginPage implements OnInit {
       next: () => this.router.navigateByUrl(this.destino(), { replaceUrl: true }),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.error.set(err.status === 401 ? 'Email o contraseña incorrectos.' : 'Error de conexión.');
+        // El motivo lo pone el servidor, que distingue unas credenciales incorrectas de una
+        // cuenta desactivada.
+        this.error.set(
+          esFalloDeConexion(err)
+            ? 'Error de conexión.'
+            : (err.error?.error ?? 'No se pudo iniciar sesión. Revisa tus credenciales.'),
+        );
       },
     });
   }

@@ -83,10 +83,10 @@ describe('Usuarios', () => {
     const crear = vi.fn().mockReturnValue(of({ ...OTRO, idUsuario: 9, nombre: 'Nuevo' }));
     const { c, svc } = setup({ svc: { crear } });
     c.abrirCrear();
-    c.form.setValue({ nombre: 'Nuevo', email: 'nuevo@b.com', telefono: '', password: 'secreta', rol: 'USER' });
+    c.form.setValue({ nombre: 'Nuevo', email: 'nuevo@b.com', telefono: '', password: 'secreta8', rol: 'USER' });
     svc.listar.mockClear();
     c.guardar();
-    expect(crear).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Nuevo', email: 'nuevo@b.com', password: 'secreta' }));
+    expect(crear).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Nuevo', email: 'nuevo@b.com', password: 'secreta8' }));
     expect(svc.listar).toHaveBeenCalled(); // recarga
     expect(c.feedback().type).toBe('success');
   });
@@ -102,11 +102,26 @@ describe('Usuarios', () => {
     expect(c.usuarios().find((u: Usuario) => u.idUsuario === 2).nombre).toBe('Ana Editada');
   });
 
+  it('guardar con una contraseña de menos de 8 caracteres no envía nada, ni al crear ni al editar', () => {
+    const crear = vi.fn();
+    const actualizar = vi.fn();
+    const { c } = setup({ svc: { crear, actualizar } });
+    c.abrirCrear();
+    c.form.patchValue({ nombre: 'Nuevo', email: 'nuevo@b.com', password: 'siete77' });
+    c.guardar();
+    expect(crear).not.toHaveBeenCalled();
+
+    c.abrirEditar(OTRO);
+    c.form.patchValue({ password: 'siete77' });
+    c.guardar();
+    expect(actualizar).not.toHaveBeenCalled();
+  });
+
   it('guardar con error muestra formError', () => {
     const crear = vi.fn().mockReturnValue(throwError(() => ({ error: { error: 'Email en uso' } })));
     const { c } = setup({ svc: { crear } });
     c.abrirCrear();
-    c.form.setValue({ nombre: 'X', email: 'x@b.com', telefono: '', password: 'secreta', rol: 'USER' });
+    c.form.setValue({ nombre: 'X', email: 'x@b.com', telefono: '', password: 'secreta8', rol: 'USER' });
     c.guardar();
     expect(c.formError()).toBe('Email en uso');
   });

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -99,17 +100,23 @@ describe('LoginPage', () => {
     expect(nav).toHaveBeenCalledWith('/tabs', { replaceUrl: true });
   });
 
-  it('error 401 muestra credenciales incorrectas', () => {
-    const login = vi.fn().mockReturnValue(throwError(() => ({ status: 401 })));
+  // La API anterior responde 400 a unas credenciales incorrectas y la nueva 401.
+  it.each([
+    [400, 'Credenciales incorrectas.'],
+    [401, 'Credenciales incorrectas.'],
+    [400, 'La cuenta se encuentra desactivada.'],
+  ])('si el servidor rechaza la entrada (%i), enseña su motivo: %s', (status, motivo) => {
+    const rechazo = new HttpErrorResponse({ status, error: { error: motivo } });
+    const login = vi.fn().mockReturnValue(throwError(() => rechazo));
     const { c } = setup({ login, isAdmin: () => false });
     c.form.setValue({ email: 'a@b.com', password: 'secreta' });
     c.login();
     expect(c.loading()).toBe(false);
-    expect(c.error()).toContain('incorrectos');
+    expect(c.error()).toBe(motivo);
   });
 
-  it('otro error muestra error de conexión', () => {
-    const login = vi.fn().mockReturnValue(throwError(() => ({ status: 500 })));
+  it.each([0, 500])('si no se ha podido hablar con el servidor (%i), dice que es la conexión', (status) => {
+    const login = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
     const { c } = setup({ login, isAdmin: () => false });
     c.form.setValue({ email: 'a@b.com', password: 'secreta' });
     c.login();

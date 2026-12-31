@@ -14,12 +14,20 @@ function setup(auth: Partial<Record<keyof AuthService, unknown>>) {
   return { c, nav };
 }
 
-const VALIDO = { nombre: 'Ana', email: 'ana@b.com', telefono: '', password: 'secreta' };
+const VALIDO = { nombre: 'Ana', email: 'ana@b.com', telefono: '', password: 'secreta8' };
 
 describe('RegisterPage', () => {
   it('no envía si el formulario es inválido', () => {
     const registro = vi.fn();
     const { c } = setup({ registro });
+    c.register();
+    expect(registro).not.toHaveBeenCalled();
+  });
+
+  it('no envía si la contraseña tiene menos de 8 caracteres', () => {
+    const registro = vi.fn();
+    const { c } = setup({ registro });
+    c.form.setValue({ ...VALIDO, password: 'siete77' });
     c.register();
     expect(registro).not.toHaveBeenCalled();
   });
@@ -33,10 +41,10 @@ describe('RegisterPage', () => {
     expect(registro).toHaveBeenCalledWith({
       nombre: 'Ana',
       email: 'ana@b.com',
-      password: 'secreta',
+      password: 'secreta8',
       telefono: undefined,
     });
-    expect(login).toHaveBeenCalledWith({ email: 'ana@b.com', password: 'secreta' });
+    expect(login).toHaveBeenCalledWith({ email: 'ana@b.com', password: 'secreta8' });
     expect(nav).toHaveBeenCalledWith('/tabs', { replaceUrl: true });
   });
 

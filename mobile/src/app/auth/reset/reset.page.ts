@@ -23,7 +23,7 @@ import {
   IonNote,
   IonText,
 } from '@ionic/angular/standalone';
-import { AuthService } from '@peluqueria/core';
+import { AuthService, PASSWORD_MIN } from '@peluqueria/core';
 
 @Component({
   selector: 'app-reset',
@@ -43,9 +43,11 @@ export class ResetPage {
 
   readonly token = this.route.snapshot.queryParamMap.get('token');
 
+  readonly passwordMin = PASSWORD_MIN;
+
   readonly form = this.fb.nonNullable.group(
     {
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN)]],
       confirmar: ['', [Validators.required]],
     },
     { validators: passwordsCoinciden },

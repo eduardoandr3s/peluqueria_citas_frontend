@@ -16,7 +16,7 @@ import {
   IonSpinner,
   IonNote,
 } from '@ionic/angular/standalone';
-import { AuthService } from '@peluqueria/core';
+import { AuthService, PASSWORD_MIN } from '@peluqueria/core';
 
 @Component({
   selector: 'app-register',
@@ -33,11 +33,13 @@ export class RegisterPage {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
 
+  readonly passwordMin = PASSWORD_MIN;
+
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     telefono: [''],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN)]],
   });
 
   readonly loading = signal(false);
