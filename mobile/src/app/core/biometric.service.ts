@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
-import { AuthService, TOKEN_STORAGE } from '@peluqueria/core';
+import { AuthService, SesionSustituidaError, TOKEN_STORAGE } from '@peluqueria/core';
 import { BiometricTokenStorage } from './biometric-token-storage';
 
 /**
@@ -102,6 +102,11 @@ export class BiometricService {
     } catch (err) {
       if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
         return this.registrar('error-conexion');
+      }
+      if (err instanceof SesionSustituidaError) {
+        // Entró con contraseña mientras la huella esperaba al servidor: la sesión que hay
+        // es la buena y cerrarla lo devolvería al login.
+        return this.registrar('cancelado');
       }
       this.auth.logout();
       return this.registrar('sesion-caducada');

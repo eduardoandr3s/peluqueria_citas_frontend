@@ -120,6 +120,27 @@ describe('jwtInterceptor', () => {
     expect(errored).toBe(true);
   });
 
+  it('si la sesión cambió durante la rotación, ni cierra la nueva ni reintenta', () => {
+    localStorage.setItem('peluqueria_token', 'viejo');
+    localStorage.setItem('peluqueria_refresh', 'r1');
+    let errored = false;
+    http.get('/data').subscribe({ error: () => (errored = true) });
+    httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
+    const rotacion = httpMock.expectOne(`${API}/auth/refresh`);
+
+    // Entretanto se cerró esa sesión y entró otra persona.
+    localStorage.setItem('peluqueria_token', 'jwt-otra');
+    localStorage.setItem('peluqueria_refresh', 'r-otra');
+    rotacion.flush(authResponse());
+    httpMock.expectOne(`${API}/auth/logout`).flush({});
+
+    expect(errored).toBe(true);
+    expect(auth.getToken()).toBe('jwt-otra');
+    expect(auth.getRefreshToken()).toBe('r-otra');
+    expect(navigate).not.toHaveBeenCalled();
+    // afterEach verify() confirma que /data no se repitió con el token de otra sesión.
+  });
+
   it('varias peticiones que caducan a la vez comparten una sola rotación', () => {
     localStorage.setItem('peluqueria_token', 'viejo');
     localStorage.setItem('peluqueria_refresh', 'r1');

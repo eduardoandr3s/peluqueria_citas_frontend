@@ -49,3 +49,12 @@ Thumbs.db
 
 # Firebase deploy cache
 .firebase/
+
+# Secretos: el repo es público. Va aquí y no solo en mobile/ para que cubra todo el monorepo.
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
