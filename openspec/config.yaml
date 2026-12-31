@@ -1,0 +1,54 @@
+schema: spec-driven
+
+context: |
+  Frontend de un sistema de gestión para peluquerías, en un monorepo con npm workspaces: el panel web
+  (Angular 21, en src/), la app móvil (Ionic 8 y Capacitor, en mobile/) y el código que comparten
+  (packages/core: modelos, servicios HTTP, guards e interceptor). La API vive en otro repositorio.
+
+  Lo que necesitan las dos apps va en packages/core, que no depende de ninguna interfaz. Las dos se
+  publican también como web, así que nada puede dar por hecho que hay un teléfono.
+
+  Convenciones:
+  - Componentes standalone, signals y detección de cambios sin zone.js.
+  - Ocultar algo en la interfaz no es seguridad: quien decide es la API.
+  - Los textos que ve el usuario van en español, con su ortografía completa.
+  - Se comenta el porqué, no el qué. Un comentario que explica una decisión no se borra al pasar.
+
+  El producto se vende a varias peluquerías: hay módulos activables para apagar lo que una no usa.
+  Toda funcionalidad nueva tiene que decir si es siempre activa o va detrás de un módulo.
+
+rules:
+  proposal:
+    - Escribir en español.
+    - Decir explícitamente si la funcionalidad va detrás de un módulo activable o es siempre activa.
+    - Decir a qué llega el cambio (panel, web de la app, APK) y si hace falta una APK nueva.
+    - Mantenerlo autocontenido, sin referencias a documentos, rutas o planificación que vivan fuera
+      del repositorio.
+  specs:
+    - Reutilizar una capacidad que ya exista antes de introducir un nombre parecido.
+    - Describir lo que ve el usuario, no la implementación.
+    - Escribir en español.
+  design:
+    - Si el cambio depende de la API, decir con qué versiones es compatible y en qué orden se publica.
+    - Recoger las alternativas descartadas y por qué, no solo la decisión elegida.
+    - Escribir en español.
+  tasks:
+    - Todo cambio de comportamiento lleva su test.
+    - Incluir una tarea de actualizar los contadores de tests de los dos README, que están escritos a
+      mano y no se generan solos.
+    - Ordenar las tareas por dependencia y decir en cada una cómo se verifica que está hecha.
+    - Escribir en español.
+
+operations:
+  apply:
+    guidance:
+      - No commitear por cuenta propia. Preparar el cambio y entregar los ficheros y el mensaje
+        propuesto.
+      - Mensajes de commit en español, conventional commits, sin tildes ni eñes, y nunca con
+        Co-Authored-By.
+      - Los tests son dos suites, la del panel y el core (npx ng test --watch=false en la raíz) y la
+        de la app móvil (el mismo comando en mobile/). Un cambio en packages/core pasa las dos.
+      - Si aparece un problema colateral, se señala pero no se arregla sin preguntar.
+  archive:
+    guidance:
+      - Confirmar que los contadores de los README quedaron actualizados antes de archivar.
