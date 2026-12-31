@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService, esAreaAjena, rutaInternaSegura } from '@peluqueria/core';
+import { AuthService, esAreaAjena, esFalloDeConexion, rutaInternaSegura } from '@peluqueria/core';
 import { AuthLayout } from '../auth-layout';
 
 @Component({
@@ -166,7 +166,9 @@ export class Login {
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.errorMsg.set(
-          err.error?.error ?? 'No se pudo iniciar sesión. Revisa tus credenciales.',
+          esFalloDeConexion(err)
+            ? 'Error de conexión. Inténtalo de nuevo.'
+            : (err.error?.error ?? 'No se pudo iniciar sesión. Revisa tus credenciales.'),
         );
       },
     });

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -108,6 +109,16 @@ describe('Login', () => {
     c.onSubmit();
     expect(c.loading()).toBe(false);
     expect(c.errorMsg()).toBe('Credenciales malas');
+  });
+
+  it.each([0, 502])('si no se ha podido hablar con el servidor (%i), dice que es la conexión', (status) => {
+    const login = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+    const { c } = setup({ login, isAdmin: () => false });
+    c.form.setValue({ email: 'a@b.com', password: 'secreta' });
+    c.onSubmit();
+    expect(c.loading()).toBe(false);
+    expect(c.errorMsg()).toContain('conexión');
+    expect(c.errorMsg()).not.toContain('credenciales');
   });
 
   it('error sin cuerpo muestra el mensaje por defecto', () => {
