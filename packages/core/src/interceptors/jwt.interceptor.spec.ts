@@ -1,4 +1,9 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -57,15 +62,37 @@ describe('jwtInterceptor', () => {
     req.flush({});
   });
 
-  it('sin refresh token, un 403 cierra sesión y redirige a /login', () => {
-    const logout = vi.spyOn(auth, 'logout');
-    http.get('/data').subscribe({ error: () => {} });
-    httpMock.expectOne('/data').flush(null, { status: 403, statusText: 'Forbidden' });
-    expect(logout).toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith(['/login']);
+  it('un 403 es falta de permiso: ni renueva ni cierra sesión, y el error llega a la pantalla', () => {
+    localStorage.setItem('peluqueria_token', 'vigente');
+    localStorage.setItem('peluqueria_refresh', 'r1');
+    let error: HttpErrorResponse | undefined;
+    http.get('/data').subscribe({ error: (e) => (error = e) });
+    httpMock
+      .expectOne('/data')
+      .flush({ error: 'No tienes permiso.' }, { status: 403, statusText: 'Forbidden' });
+
+    expect(error?.status).toBe(403);
+    expect(error?.error).toEqual({ error: 'No tienes permiso.' });
+    expect(auth.getRefreshToken()).toBe('r1');
+    expect(navigate).not.toHaveBeenCalled();
+    // afterEach verify() confirma que no se llamó a /auth/refresh.
   });
 
-  it('sin refresh token, un 401 también cierra sesión y redirige', () => {
+  it.each([400, 401, 403])('si tras renovar la petición responde %i, no cierra sesión', (status) => {
+    localStorage.setItem('peluqueria_token', 'viejo');
+    localStorage.setItem('peluqueria_refresh', 'r1');
+    let error: HttpErrorResponse | undefined;
+    http.get('/data').subscribe({ error: (e) => (error = e) });
+    httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne(`${API}/auth/refresh`).flush(authResponse());
+    httpMock.expectOne('/data').flush(null, { status, statusText: 'Error' });
+
+    expect(error?.status).toBe(status);
+    expect(auth.getRefreshToken()).toBe('r2');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('sin refresh token, un 401 cierra sesión y redirige', () => {
     const logout = vi.spyOn(auth, 'logout');
     http.get('/data').subscribe({ error: () => {} });
     httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
@@ -83,13 +110,13 @@ describe('jwtInterceptor', () => {
     expect(errored).toBe(true);
   });
 
-  it('ante un 403 con refresh token, rota y reintenta la petición con el token nuevo', () => {
+  it('ante un 401 con refresh token, rota y reintenta la petición con el token nuevo', () => {
     localStorage.setItem('peluqueria_token', 'viejo');
     localStorage.setItem('peluqueria_refresh', 'r1');
     let result: unknown;
     http.get('/data').subscribe((d) => (result = d));
 
-    httpMock.expectOne('/data').flush(null, { status: 403, statusText: 'Forbidden' });
+    httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
 
     const refresh = httpMock.expectOne(`${API}/auth/refresh`);
     expect(refresh.request.body).toEqual({ refreshToken: 'r1' });
@@ -110,7 +137,7 @@ describe('jwtInterceptor', () => {
     let errored = false;
     http.get('/data').subscribe({ error: () => (errored = true) });
 
-    httpMock.expectOne('/data').flush(null, { status: 403, statusText: 'Forbidden' });
+    httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
     httpMock.expectOne(`${API}/auth/refresh`).flush(null, { status: 401, statusText: 'Unauthorized' });
     // logout() revoca el refresh (best-effort) porque aún está en el almacén.
     httpMock.expectOne(`${API}/auth/logout`).flush({});
@@ -150,9 +177,9 @@ describe('jwtInterceptor', () => {
 
     const caidas = httpMock.match((r) => r.url === '/data/1' || r.url === '/data/2');
     expect(caidas.length).toBe(2);
-    caidas.forEach((req) => req.flush(null, { status: 403, statusText: 'Forbidden' }));
+    caidas.forEach((req) => req.flush(null, { status: 401, statusText: 'Unauthorized' }));
 
-    // Una sola rotación pese a los dos 403.
+    // Una sola rotación pese a los dos 401.
     httpMock
       .expectOne(`${API}/auth/refresh`)
       .flush(authResponse({ token: 'jwt-nuevo', refreshToken: 'r2' }));
