@@ -6,6 +6,18 @@ import { AuthResponse, LoginRequest, SessionUser } from '../models/auth.model';
 import { UsuarioRequest } from '../models/usuario.model';
 import { STORAGE_KEYS, TOKEN_STORAGE } from './token-storage';
 
+/**
+ * La sesión que se estaba renovando ya no es la vigente: se cerró, o entró otra persona,
+ * mientras la respuesta venía de camino. No es un rechazo del servidor, así que quien lo
+ * reciba **no debe cerrar sesión**: o ya está cerrada, o la que hay es otra y es válida.
+ */
+export class SesionSustituidaError extends Error {
+  constructor() {
+    super('La sesión que se estaba renovando ya no está activa.');
+    this.name = 'SesionSustituidaError';
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -75,6 +87,11 @@ export class AuthService {
    * Renueva el access token a partir del refresh token (rotación con detección de
    * reuso en el backend). Si varias peticiones caducan a la vez, todas comparten
    * la misma llamada en vuelo. Falla si no hay refresh token guardado.
+   *
+   * La respuesta solo se guarda si el almacén sigue teniendo el refresh que se envió. Si
+   * no, la sesión se cerró entretanto y guardarla la resucitaría: se falla con
+   * {@link SesionSustituidaError}. Se compara con el almacén, y no con una marca en
+   * memoria, para que valga también si el cierre fue en otra pestaña.
    */
   refresh(): Observable<AuthResponse> {
     if (!this.refreshInFlight$) {
@@ -85,7 +102,15 @@ export class AuthService {
       this.refreshInFlight$ = this.http
         .post<AuthResponse>(`${this.apiUrl}/refresh`, { refreshToken })
         .pipe(
-          tap((res) => this.storeSession(res)),
+          tap((res) => {
+            if (this.getRefreshToken() !== refreshToken) {
+              // El logout revocó el refresh anterior, no este, que acaba de nacer y
+              // valdría 30 días sin que nadie lo tuviera.
+              this.revocar(res.refreshToken);
+              throw new SesionSustituidaError();
+            }
+            this.storeSession(res);
+          }),
           finalize(() => (this.refreshInFlight$ = null)),
           shareReplay({ bufferSize: 1, refCount: true }),
         );
@@ -100,7 +125,7 @@ export class AuthService {
   logout(): void {
     const refreshToken = this.getRefreshToken();
     if (refreshToken) {
-      this.http.post(`${this.apiUrl}/logout`, { refreshToken }).subscribe({ error: () => {} });
+      this.revocar(refreshToken);
     }
     this.storage.remove(STORAGE_KEYS.token);
     this.storage.remove(STORAGE_KEYS.refresh);
@@ -129,6 +154,11 @@ export class AuthService {
    */
   restoreSession(): void {
     this._user.set(this.loadUser());
+  }
+
+  /** Revoca un refresh token en el backend. Best-effort: no bloquea ni propaga errores. */
+  private revocar(refreshToken: string): void {
+    this.http.post(`${this.apiUrl}/logout`, { refreshToken }).subscribe({ error: () => {} });
   }
 
   private storeSession(res: AuthResponse): void {

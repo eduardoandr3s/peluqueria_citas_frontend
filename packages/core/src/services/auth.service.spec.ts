@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { API_URL } from '../api.config';
 import { AuthResponse } from '../models/auth.model';
-import { AuthService } from './auth.service';
+import { AuthService, SesionSustituidaError } from './auth.service';
 
 const API = 'http://test/api';
 const TOKEN_KEY = 'peluqueria_token';
@@ -138,6 +138,46 @@ describe('AuthService', () => {
     http.expectOne(`${API}/auth/refresh`).flush(authResponse({ token: 'jwt-2', refreshToken: 'r2' }));
 
     expect(tokens).toEqual(['jwt-2', 'jwt-2']);
+  });
+
+  it('un refresh que responde tras el logout no resucita la sesión y revoca el token nuevo', () => {
+    service.login({ email: 'a@b.com', password: 'x' }).subscribe();
+    http.expectOne(`${API}/auth/login`).flush(authResponse({ refreshToken: 'r1' }));
+    let error: unknown;
+    service.refresh().subscribe({ error: (e) => (error = e) });
+    const rotacion = http.expectOne(`${API}/auth/refresh`);
+
+    service.logout();
+    http.expectOne(`${API}/auth/logout`).flush({});
+    rotacion.flush(authResponse({ token: 'jwt-2', refreshToken: 'r2' }));
+
+    expect(error).toBeInstanceOf(SesionSustituidaError);
+    expect(service.isAuthenticated()).toBe(false);
+    expect(service.getToken()).toBeNull();
+    expect(service.getRefreshToken()).toBeNull();
+    const revocado = http.expectOne(`${API}/auth/logout`);
+    expect(revocado.request.body).toEqual({ refreshToken: 'r2' });
+    revocado.flush({});
+  });
+
+  it('un refresh de la sesión anterior no pisa la de quien acaba de entrar', () => {
+    service.login({ email: 'a@b.com', password: 'x' }).subscribe();
+    http.expectOne(`${API}/auth/login`).flush(authResponse({ refreshToken: 'r1' }));
+    service.refresh().subscribe({ error: () => {} });
+    const rotacion = http.expectOne(`${API}/auth/refresh`);
+
+    service.logout();
+    http.expectOne(`${API}/auth/logout`).flush({});
+    service.login({ email: 'otra@b.com', password: 'x' }).subscribe();
+    http
+      .expectOne(`${API}/auth/login`)
+      .flush(authResponse({ token: 'jwt-otra', refreshToken: 'r-otra', email: 'otra@b.com' }));
+    rotacion.flush(authResponse({ token: 'jwt-2', refreshToken: 'r2' }));
+    http.expectOne(`${API}/auth/logout`).flush({});
+
+    expect(service.user()?.email).toBe('otra@b.com');
+    expect(service.getToken()).toBe('jwt-otra');
+    expect(service.getRefreshToken()).toBe('r-otra');
   });
 
   it('logout revoca el refresh en el backend y limpia el cliente', () => {

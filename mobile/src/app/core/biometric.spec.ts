@@ -284,6 +284,28 @@ describe('BiometricService', () => {
     expect(secure.get(SECURE_SERVER)?.password).toBe('r-seguro');
   });
 
+  it('unlock no cierra la sesión de quien entró con contraseña mientras esperaba', async () => {
+    await conHuellaEnrolada();
+    const resultado = service.unlock();
+    await trasLasMicrotasks();
+    const rotacion = http.expectOne(`${API}/auth/refresh`);
+
+    auth.login({ email: 'a@b.com', password: 'x' }).subscribe();
+    http.expectOne(`${API}/auth/login`).flush({
+      token: 'jwt-login', refreshToken: 'r-login', email: 'a@b.com', nombre: 'Ana', rol: 'USER',
+    });
+    rotacion.flush({ token: 'jwt-2', refreshToken: 'r3', email: 'a@b.com', nombre: 'Ana', rol: 'USER' });
+    const revocado = http.expectOne(`${API}/auth/logout`);
+    expect(revocado.request.body).toEqual({ refreshToken: 'r3' });
+    revocado.flush({});
+
+    expect(await resultado).toBe('cancelado');
+    expect(auth.isAuthenticated()).toBe(true);
+    expect(auth.getToken()).toBe('jwt-login');
+    expect(auth.getRefreshToken()).toBe('r-login');
+    expect(service.isEnabled()).toBe(true);
+  });
+
   it('unlock con el keystore vacío no deja la huella activa', async () => {
     prefs.set(FLAG, 'true');
     await storage.init();
