@@ -40,8 +40,8 @@ type ModalLista =
   template: `
     <div class="space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-main">Dashboard</h1>
-        <p class="text-sm text-muted">Resumen general de la peluquería.</p>
+        <h1 class="text-2xl font-bold text-main">Resumen general</h1>
+        <p class="text-sm text-muted">Actividad de la peluquería y próximas citas.</p>
       </div>
 
       @if (error()) {
@@ -51,23 +51,23 @@ type ModalLista =
       }
 
       <!-- Tarjetas de métricas -->
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @for (m of metrics(); track m.label) {
           <button
             type="button"
             (click)="m.abrir()"
             [disabled]="loading()"
-            class="rounded-xl bg-surface p-5 text-left shadow-sm ring-1 ring-line transition hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:ring-line"
+            class="relative rounded-2xl bg-surface p-3 sm:p-5 text-left shadow-sm ring-1 ring-line transition hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:ring-line"
           >
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-muted">{{ m.label }}</span>
-              <span class="flex h-9 w-9 items-center justify-center rounded-lg" [class]="m.accent">
+              <span class="text-xs sm:text-sm font-medium text-muted">{{ m.label }}</span>
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg max-sm:absolute max-sm:bottom-3 max-sm:right-3 sm:size-9" [class]="m.accent">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="m.icon" />
                 </svg>
               </span>
             </div>
-            <p class="mt-3 text-3xl font-bold text-main">
+            <p class="mt-3 text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-main">
               @if (loading()) {
                 <span class="inline-block h-8 w-12 animate-pulse rounded bg-elevated"></span>
               } @else {
@@ -80,8 +80,8 @@ type ModalLista =
 
       <!-- Próximas citas -->
       <div class="rounded-xl bg-surface shadow-sm ring-1 ring-line">
-        <div class="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 class="font-semibold text-main">Próximas citas</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <h2 class="text-lg font-semibold text-main">Próximas citas</h2>
           <a routerLink="/citas" class="text-sm font-medium text-primary hover:text-primary-hover"
             >Ver todas →</a
           >
@@ -134,15 +134,15 @@ type ModalLista =
 
       <!-- Estadísticas de negocio -->
       <div class="rounded-xl bg-surface shadow-sm ring-1 ring-line">
-        <div class="flex items-center justify-between border-b border-line px-5 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 class="font-semibold text-main">Estadísticas de negocio</h2>
           <div class="flex gap-2">
             @for (opt of rangoOptions; track opt.value) {
               <button
                 (click)="seleccionarRango(opt.value)"
-                class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
+                class="rounded-lg px-3 py-2 text-xs font-medium transition-colors"
                 [class.bg-primary]="rangoActivo() === opt.value"
-                [class.text-white]="rangoActivo() === opt.value"
+                [class.text-ink]="rangoActivo() === opt.value"
                 [class.bg-elevated]="rangoActivo() !== opt.value"
                 [class.text-main]="rangoActivo() !== opt.value"
                 [class.hover:bg-line]="rangoActivo() !== opt.value"

@@ -1,13 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AuthService } from '@peluqueria/core';
+import { AuthService, NegocioService } from '@peluqueria/core';
 import { of, throwError } from 'rxjs';
 import { Recuperar } from './recuperar';
 
 function setup(auth: Partial<Record<keyof AuthService, unknown>>) {
   TestBed.configureTestingModule({
     imports: [Recuperar],
-    providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+    providers: [
+      provideRouter([]),
+      { provide: NegocioService, useValue: { nombre: () => 'Peluquería' } },
+      { provide: AuthService, useValue: auth },
+    ],
   });
   const fixture = TestBed.createComponent(Recuperar);
   fixture.detectChanges();

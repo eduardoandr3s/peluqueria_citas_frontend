@@ -3,149 +3,139 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@peluqueria/core';
+import { AuthLayout } from '../auth-layout';
 
 @Component({
   selector: 'app-reset',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayout],
   template: `
-    <div class="flex min-h-screen items-center justify-center bg-base p-4">
-      <div class="w-full max-w-sm">
-        <div class="mb-8 text-center">
-          <span
-            class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-xl font-bold text-white"
-            >LS</span
+    <app-auth-layout titulo="Nueva contraseña" descripcion="Elige una contraseña para tu cuenta.">
+      @if (!token) {
+        <div class="space-y-6">
+          <div role="alert" class="rounded-lg bg-error/15 px-3.5 py-3.5 text-sm text-error">
+            El enlace no es válido. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".
+          </div>
+          <a
+            routerLink="/recuperar"
+            class="block w-full rounded-lg bg-primary px-4 py-3.5 text-center text-sm font-semibold text-ink transition hover:bg-primary-hover"
           >
-          <h1 class="text-2xl font-bold text-main">Nueva contraseña</h1>
-          <p class="text-sm text-muted">Elige una contraseña para tu cuenta</p>
+            Solicitar enlace
+          </a>
         </div>
-
-        @if (!token) {
-          <div class="space-y-5 rounded-2xl bg-surface p-8 shadow-sm ring-1 ring-line">
-            <div class="rounded-lg bg-error/15 px-3.5 py-2.5 text-sm text-error">
-              El enlace no es válido. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".
-            </div>
-            <a
-              routerLink="/recuperar"
-              class="block w-full rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-primary-hover"
-            >
-              Solicitar enlace
-            </a>
+      } @else if (completado()) {
+        <div class="space-y-6">
+          <div class="rounded-lg bg-primary/10 px-3.5 py-3 text-sm text-main">
+            Tu contraseña se ha actualizado. Ya puedes iniciar sesión con ella.
           </div>
-        } @else if (completado()) {
-          <div class="space-y-5 rounded-2xl bg-surface p-8 shadow-sm ring-1 ring-line">
-            <div class="rounded-lg bg-primary/10 px-3.5 py-3 text-sm text-main">
-              Tu contraseña se ha actualizado. Ya puedes iniciar sesión con ella.
-            </div>
-            <a
-              routerLink="/login"
-              class="block w-full rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-primary-hover"
-            >
-              Iniciar sesión
-            </a>
-          </div>
-        } @else {
-          <form
-            [formGroup]="form"
-            (ngSubmit)="onSubmit()"
-            class="space-y-5 rounded-2xl bg-surface p-8 shadow-sm ring-1 ring-line"
+          <a
+            routerLink="/login"
+            class="block w-full rounded-lg bg-primary px-4 py-3.5 text-center text-sm font-semibold text-ink transition hover:bg-primary-hover"
           >
-            <div>
-              <label for="password" class="mb-1.5 block text-sm font-medium text-main"
-                >Nueva contraseña</label
-              >
-              <div class="relative">
-                <input
-                  id="password"
-                  [type]="verPassword() ? 'text' : 'password'"
-                  formControlName="password"
-                  autocomplete="new-password"
-                  placeholder="••••••••"
-                  class="w-full rounded-lg border border-line bg-base py-2.5 pl-3.5 pr-10 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
-                />
-                <button
-                  type="button"
-                  (click)="verPassword.set(!verPassword())"
-                  [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted transition hover:text-main"
-                >
-                  @if (verPassword()) {
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.243 4.243L9.88 9.88" />
-                    </svg>
-                  } @else {
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.183.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                    </svg>
-                  }
-                </button>
-              </div>
-              @if (showError('password')) {
-                <p class="mt-1 text-xs text-error">La contraseña debe tener al menos 6 caracteres.</p>
-              }
-            </div>
-
-            <div>
-              <label for="confirmar" class="mb-1.5 block text-sm font-medium text-main"
-                >Repite la contraseña</label
-              >
-              <div class="relative">
-                <input
-                  id="confirmar"
-                  [type]="verPassword() ? 'text' : 'password'"
-                  formControlName="confirmar"
-                  autocomplete="new-password"
-                  placeholder="••••••••"
-                  class="w-full rounded-lg border border-line bg-base py-2.5 pl-3.5 pr-10 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
-                />
-                <button
-                  type="button"
-                  (click)="verPassword.set(!verPassword())"
-                  [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted transition hover:text-main"
-                >
-                  @if (verPassword()) {
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.243 4.243L9.88 9.88" />
-                    </svg>
-                  } @else {
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.183.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                    </svg>
-                  }
-                </button>
-              </div>
-              @if (form.hasError('noCoincide') && form.controls.confirmar.touched) {
-                <p class="mt-1 text-xs text-error">Las contraseñas no coinciden.</p>
-              }
-            </div>
-
-            @if (errorMsg()) {
-              <div class="rounded-lg bg-error/15 px-3.5 py-2.5 text-sm text-error">
-                {{ errorMsg() }}
-              </div>
-            }
-
-            <button
-              type="submit"
-              [disabled]="loading()"
-              class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            Iniciar sesión
+          </a>
+        </div>
+      } @else {
+        <form
+          [formGroup]="form"
+          (ngSubmit)="onSubmit()"
+          class="space-y-6"
+        >
+          <div>
+            <label for="password" class="mb-1.5 block text-sm font-medium text-main"
+              >Nueva contraseña</label
             >
-              @if (loading()) {
-                <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
-                </svg>
-                Guardando…
-              } @else {
-                Cambiar contraseña
-              }
-            </button>
-          </form>
-        }
-      </div>
-    </div>
+            <div class="relative">
+              <input
+                id="password"
+                [type]="verPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="••••••••"
+                class="w-full rounded-lg border border-[#405064] bg-surface py-3.5 pl-3.5 pr-10 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
+              />
+              <button
+                type="button"
+                (click)="verPassword.set(!verPassword())"
+                [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                class="absolute right-0 p-3.5 top-1/2 -translate-y-1/2 text-muted transition hover:text-main"
+              >
+                @if (verPassword()) {
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.243 4.243L9.88 9.88" />
+                  </svg>
+                } @else {
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.183.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (showError('password')) {
+              <p class="mt-1 text-xs text-error">La contraseña debe tener al menos 6 caracteres.</p>
+            }
+          </div>
+
+          <div>
+            <label for="confirmar" class="mb-1.5 block text-sm font-medium text-main"
+              >Repite la contraseña</label
+            >
+            <div class="relative">
+              <input
+                id="confirmar"
+                [type]="verPassword() ? 'text' : 'password'"
+                formControlName="confirmar"
+                autocomplete="new-password"
+                placeholder="••••••••"
+                class="w-full rounded-lg border border-[#405064] bg-surface py-3.5 pl-3.5 pr-10 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
+              />
+              <button
+                type="button"
+                (click)="verPassword.set(!verPassword())"
+                [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                class="absolute right-0 p-3.5 top-1/2 -translate-y-1/2 text-muted transition hover:text-main"
+              >
+                @if (verPassword()) {
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.243 4.243L9.88 9.88" />
+                  </svg>
+                } @else {
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.183.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (form.hasError('noCoincide') && form.controls.confirmar.touched) {
+              <p class="mt-1 text-xs text-error">Las contraseñas no coinciden.</p>
+            }
+          </div>
+
+          @if (errorMsg()) {
+            <div role="alert" class="rounded-lg bg-error/15 px-3.5 py-3.5 text-sm text-error">
+              {{ errorMsg() }}
+            </div>
+          }
+
+          <button
+            type="submit"
+            [disabled]="loading()"
+            class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (loading()) {
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
+              </svg>
+              Guardando…
+            } @else {
+              Cambiar contraseña
+            }
+          </button>
+        </form>
+      }
+    </app-auth-layout>
   `,
 })
 export class Reset {

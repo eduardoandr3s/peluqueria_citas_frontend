@@ -3,87 +3,77 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@peluqueria/core';
+import { AuthLayout } from '../auth-layout';
 
 @Component({
   selector: 'app-recuperar',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayout],
   template: `
-    <div class="flex min-h-screen items-center justify-center bg-base p-4">
-      <div class="w-full max-w-sm">
-        <div class="mb-8 text-center">
-          <span
-            class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-xl font-bold text-white"
-            >LS</span
+    <app-auth-layout titulo="Recuperar contraseña" descripcion="Te enviaremos un enlace para restablecerla.">
+      @if (enviado()) {
+        <div class="space-y-6">
+          <div class="rounded-lg bg-primary/10 px-3.5 py-3 text-sm text-main">
+            Si el email está registrado, recibirás un correo con instrucciones para
+            restablecer tu contraseña. Revisa también la carpeta de spam.
+          </div>
+          <a
+            routerLink="/login"
+            class="block w-full rounded-lg bg-primary px-4 py-3.5 text-center text-sm font-semibold text-ink transition hover:bg-primary-hover"
           >
-          <h1 class="text-2xl font-bold text-main">Recuperar contraseña</h1>
-          <p class="text-sm text-muted">Te enviaremos un enlace para restablecerla</p>
+            Volver a iniciar sesión
+          </a>
         </div>
+      } @else {
+        <form
+          [formGroup]="form"
+          (ngSubmit)="onSubmit()"
+          class="space-y-6"
+        >
+          <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium text-main">Correo electrónico</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="tucorreo@ejemplo.com"
+              class="w-full rounded-lg border border-[#405064] bg-surface px-3.5 py-3.5 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
+            />
+            @if (showError()) {
+              <p class="mt-1 text-xs text-error">Introduce un email válido.</p>
+            }
+          </div>
 
-        @if (enviado()) {
-          <div class="space-y-5 rounded-2xl bg-surface p-8 shadow-sm ring-1 ring-line">
-            <div class="rounded-lg bg-primary/10 px-3.5 py-3 text-sm text-main">
-              Si el email está registrado, recibirás un correo con instrucciones para
-              restablecer tu contraseña. Revisa también la carpeta de spam.
+          @if (errorMsg()) {
+            <div role="alert" class="rounded-lg bg-error/15 px-3.5 py-3.5 text-sm text-error">
+              {{ errorMsg() }}
             </div>
-            <a
-              routerLink="/login"
-              class="block w-full rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-primary-hover"
-            >
+          }
+
+          <button
+            type="submit"
+            [disabled]="loading()"
+            class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (loading()) {
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
+              </svg>
+              Enviando…
+            } @else {
+              Enviar enlace
+            }
+          </button>
+
+          <p class="text-center text-sm text-muted">
+            <a routerLink="/login" class="font-medium text-primary hover:underline">
               Volver a iniciar sesión
             </a>
-          </div>
-        } @else {
-          <form
-            [formGroup]="form"
-            (ngSubmit)="onSubmit()"
-            class="space-y-5 rounded-2xl bg-surface p-8 shadow-sm ring-1 ring-line"
-          >
-            <div>
-              <label for="email" class="mb-1.5 block text-sm font-medium text-main">Email</label>
-              <input
-                id="email"
-                type="email"
-                formControlName="email"
-                autocomplete="username"
-                placeholder="tucorreo@ejemplo.com"
-                class="w-full rounded-lg border border-line bg-base px-3.5 py-2.5 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
-              />
-              @if (showError()) {
-                <p class="mt-1 text-xs text-error">Introduce un email válido.</p>
-              }
-            </div>
-
-            @if (errorMsg()) {
-              <div class="rounded-lg bg-error/15 px-3.5 py-2.5 text-sm text-error">
-                {{ errorMsg() }}
-              </div>
-            }
-
-            <button
-              type="submit"
-              [disabled]="loading()"
-              class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              @if (loading()) {
-                <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
-                </svg>
-                Enviando…
-              } @else {
-                Enviar enlace
-              }
-            </button>
-
-            <p class="text-center text-sm text-muted">
-              <a routerLink="/login" class="font-medium text-primary hover:underline">
-                Volver a iniciar sesión
-              </a>
-            </p>
-          </form>
-        }
-      </div>
-    </div>
+          </p>
+        </form>
+      }
+    </app-auth-layout>
   `,
 })
 export class Recuperar {

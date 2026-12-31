@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { AuthService } from '@peluqueria/core';
+import { AuthService, NegocioService } from '@peluqueria/core';
 import { of, throwError } from 'rxjs';
 import { Reset } from './reset';
 
@@ -9,6 +9,7 @@ function setup(auth: Partial<Record<keyof AuthService, unknown>>, token: string 
     imports: [Reset],
     providers: [
       provideRouter([]),
+      { provide: NegocioService, useValue: { nombre: () => 'Peluquería' } },
       { provide: AuthService, useValue: auth },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => token } } } },
     ],

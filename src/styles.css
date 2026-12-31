@@ -3,24 +3,25 @@
 @import "tailwindcss";
 
 /*
- * Paleta "Grafito y Cobre" (tema oscuro).
+ * Paleta "Marino y oro" (tema oscuro).
  * Tokens semánticos expuestos como colores de Tailwind 4: generan utilities
  * tipo bg-surface, text-main, text-muted, bg-primary, border-line, etc.
  * (incluidas variantes de opacidad como bg-primary/15).
  */
 @theme {
-  --color-base: #121212; /* Fondo principal de la app */
-  --color-surface: #1e1e1e; /* Tarjetas, sidebar, modales, topbar */
-  --color-elevated: #2a2a2a; /* Hover sobre surface, skeletons, badges neutros */
-  --color-line: #353535; /* Bordes y separadores */
+  --color-ink: #101923;
+  --color-base: #0b121c; /* Fondo principal de la app */
+  --color-surface: #131e2c; /* Tarjetas, sidebar, modales, topbar */
+  --color-elevated: #1e2d40; /* Hover sobre surface, skeletons, badges neutros */
+  --color-line: #2c3b4e; /* Bordes y separadores */
 
-  --color-primary: #e07a5f; /* Cobre: CTAs, login, acentos */
-  --color-primary-hover: #cf6a50;
+  --color-primary: #e6bf7c; /* Oro: CTAs, login, acentos */
+  --color-primary-hover: #f4d296;
   --color-secondary: #81b29a; /* Verde salvia: secundarios, bordes activos */
   --color-secondary-hover: #6f9d86;
 
-  --color-main: #f4f1de; /* Texto principal (crema) */
-  --color-muted: #9ca3af; /* Texto secundario, placeholders */
+  --color-main: #f7f5ef; /* Texto principal (crema) */
+  --color-muted: #a6b3c4; /* Texto secundario, placeholders */
 
   --color-success: #4ade80; /* Éxito */
   --color-warning: #e8b04b; /* Aviso / estado pendiente */
@@ -36,4 +37,40 @@
 body {
   background-color: var(--color-base);
   color: var(--color-main);
+}
+
+/* Las acciones sobre oro necesitan texto oscuro, también en estados seleccionados. */
+.bg-primary.text-white {
+  color: var(--color-ink);
+}
+
+:where(button:enabled, [role="button"], a[href]) {
+  cursor: pointer;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+main h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+
+app-admin-layout main h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: .35rem;
+}
+
+thead {
+  background: color-mix(in srgb, var(--color-elevated) 50%, transparent);
+}
+
+@media (max-width: 48rem) {
+  input, select, textarea {
+    font-size: 1rem;
+  }
 }

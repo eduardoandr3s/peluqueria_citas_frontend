@@ -49,10 +49,10 @@ interface NavItem {
 
       <!-- Sidebar -->
       <aside
-        class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-line bg-surface text-muted transition-transform duration-200 lg:static lg:translate-x-0"
+        class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-line bg-surface text-muted transition-transform duration-200 lg:sticky lg:h-dvh lg:shrink-0 lg:translate-x-0"
         [class.-translate-x-full]="!sidebarOpen()"
       >
-        <div class="flex h-16 items-center justify-center border-b border-line px-4">
+        <div class="flex h-24 shrink-0 items-center justify-center border-b border-line px-4">
           <a
             [routerLink]="rutaInicio()"
             (click)="closeSidebar()"
@@ -62,12 +62,13 @@ interface NavItem {
             <img
               src="logo.png"
               [alt]="nombreNegocio()"
-              class="h-12 w-auto max-w-full object-contain"
+              class="h-20 w-auto max-w-full object-contain"
             />
           </a>
         </div>
 
-        <nav class="flex-1 space-y-1 px-3 py-4">
+        <nav aria-label="Principal" class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+          <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest">Menú</p>
           @for (item of navItemsVisibles(); track item.label) {
             @if (item.children; as hijos) {
               <!-- Grupo desplegable: el propio encabezado no navega -->
@@ -103,7 +104,7 @@ interface NavItem {
                   @for (hijo of hijos; track hijo.path) {
                     <a
                       [routerLink]="hijo.path"
-                      routerLinkActive="bg-primary/15 text-main"
+                      routerLinkActive="bg-primary/10 text-primary ring-1 ring-inset ring-primary/25" ariaCurrentWhenActive="page"
                       (click)="closeSidebar()"
                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-elevated hover:text-main"
                     >
@@ -124,7 +125,7 @@ interface NavItem {
             } @else {
               <a
                 [routerLink]="item.path"
-                routerLinkActive="bg-primary/15 text-main"
+                routerLinkActive="bg-primary/10 text-primary ring-1 ring-inset ring-primary/25" ariaCurrentWhenActive="page"
                 (click)="closeSidebar()"
                 class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-elevated hover:text-main"
               >
@@ -168,7 +169,7 @@ interface NavItem {
       </aside>
 
       <!-- Contenido -->
-      <div class="flex flex-1 flex-col lg:pl-0">
+      <div class="flex min-w-0 flex-1 flex-col">
         <header
           class="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-line bg-surface px-4 sm:px-6"
         >
@@ -183,14 +184,14 @@ interface NavItem {
             </svg>
           </button>
 
-          <div class="ml-auto flex items-center gap-3">
-            <div class="text-right leading-tight">
-              <p class="text-sm font-semibold text-main">{{ nombre() }}</p>
-              <p class="text-xs text-muted">{{ email() }}</p>
+          <div class="ml-auto flex min-w-0 items-center gap-3">
+            <div class="min-w-0 truncate text-right leading-tight">
+              <p class="truncate text-sm font-semibold text-main">{{ nombre() }}</p>
+              <p class="truncate text-xs text-muted">{{ email() }}</p>
             </div>
             <a
               routerLink="/perfil"
-              class="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              class="shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               aria-label="Ir a mi perfil"
             >
               @if (avatarUrl(); as url) {
