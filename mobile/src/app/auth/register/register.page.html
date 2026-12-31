@@ -41,7 +41,7 @@
 
     <ion-item>
       <ion-input
-        label="Contraseña (mín. 6 caracteres)"
+        [label]="'Contraseña (mín. ' + passwordMin + ' caracteres)'"
         labelPlacement="floating"
         type="password"
         formControlName="password"

@@ -147,6 +147,33 @@ describe('jwtInterceptor', () => {
     expect(errored).toBe(true);
   });
 
+  it.each([0, 502])('si la rotación falla por conexión (%i), conserva la sesión y se recupera después', (status) => {
+    localStorage.setItem('peluqueria_token', 'viejo');
+    localStorage.setItem('peluqueria_refresh', 'r1');
+    let error: HttpErrorResponse | undefined;
+    http.get('/data').subscribe({ error: (e) => (error = e) });
+    httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
+    const rotacion = httpMock.expectOne(`${API}/auth/refresh`);
+    if (status === 0) {
+      rotacion.error(new ProgressEvent('error'));
+    } else {
+      rotacion.flush(null, { status, statusText: 'Bad Gateway' });
+    }
+
+    // Llega el fallo de conexión, no el 401: es lo que de verdad ha pasado.
+    expect(error?.status).toBe(status);
+    expect(auth.getRefreshToken()).toBe('r1');
+    expect(navigate).not.toHaveBeenCalled();
+
+    // Vuelve la conexión: se renueva sin pasar por el login.
+    let result: unknown;
+    http.get('/data').subscribe((d) => (result = d));
+    httpMock.expectOne('/data').flush(null, { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne(`${API}/auth/refresh`).flush(authResponse());
+    httpMock.expectOne('/data').flush({ ok: true });
+    expect(result).toEqual({ ok: true });
+  });
+
   it('si la sesión cambió durante la rotación, ni cierra la nueva ni reintenta', () => {
     localStorage.setItem('peluqueria_token', 'viejo');
     localStorage.setItem('peluqueria_refresh', 'r1');

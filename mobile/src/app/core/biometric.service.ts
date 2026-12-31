@@ -1,8 +1,7 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
-import { AuthService, SesionSustituidaError, TOKEN_STORAGE } from '@peluqueria/core';
+import { AuthService, SesionSustituidaError, TOKEN_STORAGE, esFalloDeConexion } from '@peluqueria/core';
 import { BiometricTokenStorage } from './biometric-token-storage';
 
 /**
@@ -100,7 +99,7 @@ export class BiometricService {
       await firstValueFrom(this.auth.refresh());
       return this.registrar('ok');
     } catch (err) {
-      if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
+      if (esFalloDeConexion(err)) {
         return this.registrar('error-conexion');
       }
       if (err instanceof SesionSustituidaError) {

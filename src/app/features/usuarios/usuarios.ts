@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Rol, Usuario, UsuarioRequest, UsuarioUpdate, AuthService, UsuarioService } from '@peluqueria/core';
+import { PASSWORD_MIN, Rol, Usuario, UsuarioRequest, UsuarioUpdate, AuthService, UsuarioService } from '@peluqueria/core';
 
 // El rol ya no se cambia desde el listado con un interruptor: se elige en el desplegable
 // del modal de edicion. Con tres roles, un boton de «hacer/quitar admin» no solo se queda
@@ -399,7 +399,7 @@ interface Feedback {
                 <input
                   [type]="verPassword() ? 'text' : 'password'"
                   formControlName="password"
-                  placeholder="Mínimo 6 caracteres"
+                  [placeholder]="'Mínimo ' + passwordMin + ' caracteres'"
                   autocomplete="new-password"
                   class="w-full rounded-lg border border-line bg-base py-2.5 pl-3.5 pr-10 text-sm text-main outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
                 />
@@ -422,7 +422,7 @@ interface Feedback {
                 </button>
               </div>
               @if (invalidCampo('password')) {
-                <p class="mt-1 text-xs text-error">La contraseña debe tener al menos 6 caracteres.</p>
+                <p class="mt-1 text-xs text-error">La contraseña debe tener al menos {{ passwordMin }} caracteres.</p>
               }
             </div>
           </div>
@@ -506,6 +506,8 @@ export class Usuarios implements OnInit {
   protected readonly saving = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly verPassword = signal(false);
+
+  protected readonly passwordMin = PASSWORD_MIN;
 
   protected readonly form = this.fb.group({
     nombre: ['', [Validators.required]],
@@ -640,7 +642,7 @@ export class Usuarios implements OnInit {
     this.formError.set(null);
     this.verPassword.set(false);
     this.editando.set(null);
-    this.form.controls.password.setValidators([Validators.required, Validators.minLength(6)]);
+    this.form.controls.password.setValidators([Validators.required, Validators.minLength(PASSWORD_MIN)]);
     this.form.reset({ nombre: '', email: '', telefono: '', password: '', rol: 'USER' });
     // El desplegable de rol no se pinta al crear (el backend fija USER), pero el control se
     // deja habilitado para que un reset posterior no arrastre un disabled de la edicion.
@@ -654,7 +656,7 @@ export class Usuarios implements OnInit {
     this.formError.set(null);
     this.verPassword.set(false);
     this.editando.set(u);
-    this.form.controls.password.setValidators([Validators.minLength(6)]);
+    this.form.controls.password.setValidators([Validators.minLength(PASSWORD_MIN)]);
     this.form.reset({
       nombre: u.nombre,
       email: u.email,

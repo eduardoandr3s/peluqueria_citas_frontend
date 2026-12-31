@@ -30,7 +30,7 @@
     <form [formGroup]="form" (ngSubmit)="reset()">
       <ion-item>
         <ion-input
-          label="Nueva contraseña (mín. 6 caracteres)"
+          [label]="'Nueva contraseña (mín. ' + passwordMin + ' caracteres)'"
           labelPlacement="floating"
           type="password"
           formControlName="password"

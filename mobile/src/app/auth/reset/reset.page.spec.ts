@@ -29,14 +29,22 @@ describe('ResetPage', () => {
 
   it('el formulario es inválido si las contraseñas no coinciden', () => {
     const { c } = setup({ resetPassword: vi.fn() });
-    c.form.setValue({ password: 'secreta', confirmar: 'otra123' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'otra123' });
     expect(c.form.invalid).toBe(true);
+  });
+
+  it('no envía si la contraseña tiene menos de 8 caracteres', () => {
+    const resetPassword = vi.fn();
+    const { c } = setup({ resetPassword });
+    c.form.setValue({ password: 'siete77', confirmar: 'siete77' });
+    c.reset();
+    expect(resetPassword).not.toHaveBeenCalled();
   });
 
   it('no envía si no hay token', () => {
     const resetPassword = vi.fn();
     const { c } = setup({ resetPassword }, null);
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.reset();
     expect(resetPassword).not.toHaveBeenCalled();
   });
@@ -44,9 +52,9 @@ describe('ResetPage', () => {
   it('reset correcto marca completado', () => {
     const resetPassword = vi.fn().mockReturnValue(of({}));
     const { c } = setup({ resetPassword });
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.reset();
-    expect(resetPassword).toHaveBeenCalledWith('tok123', 'secreta');
+    expect(resetPassword).toHaveBeenCalledWith('tok123', 'secreta8');
     expect(c.completado()).toBe(true);
     expect(c.loading()).toBe(false);
   });
@@ -54,7 +62,7 @@ describe('ResetPage', () => {
   it('un 400 muestra el mensaje del servidor si existe', () => {
     const resetPassword = vi.fn().mockReturnValue(throwError(() => ({ status: 400, error: { error: 'Token caducado' } })));
     const { c } = setup({ resetPassword });
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.reset();
     expect(c.error()).toBe('Token caducado');
   });
@@ -62,7 +70,7 @@ describe('ResetPage', () => {
   it('un 400 sin cuerpo usa el mensaje por defecto', () => {
     const resetPassword = vi.fn().mockReturnValue(throwError(() => ({ status: 400 })));
     const { c } = setup({ resetPassword });
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.reset();
     expect(c.error()).toContain('no es válido');
   });
@@ -70,7 +78,7 @@ describe('ResetPage', () => {
   it('un 429 muestra demasiados intentos', () => {
     const resetPassword = vi.fn().mockReturnValue(throwError(() => ({ status: 429 })));
     const { c } = setup({ resetPassword });
-    c.form.setValue({ password: 'secreta', confirmar: 'secreta' });
+    c.form.setValue({ password: 'secreta8', confirmar: 'secreta8' });
     c.reset();
     expect(c.error()).toContain('Demasiados intentos');
   });

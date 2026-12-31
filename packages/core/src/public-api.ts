@@ -42,6 +42,7 @@ export * from './services/negocio.service';
 
 // Utilidades
 export * from './utils/fecha';
+export * from './utils/http';
 export * from './utils/imagen';
 export * from './utils/precio';
 export * from './utils/descarga';

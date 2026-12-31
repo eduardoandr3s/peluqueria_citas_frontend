@@ -29,7 +29,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, ellipsisVerticalOutline } from 'ionicons/icons';
-import { Rol, Usuario, UsuarioRequest, UsuarioUpdate, UsuarioService } from '@peluqueria/core';
+import { PASSWORD_MIN, Rol, Usuario, UsuarioRequest, UsuarioUpdate, UsuarioService } from '@peluqueria/core';
 
 const PAGE_SIZE = 20;
 
@@ -63,6 +63,7 @@ export class AdminUsuariosPage {
   readonly formOpen = signal(false);
   readonly editando = signal<Usuario | null>(null);
   readonly saving = signal(false);
+  readonly passwordMin = PASSWORD_MIN;
   readonly formError = signal('');
 
   readonly fNombre = signal('');
@@ -161,8 +162,9 @@ export class AdminUsuariosPage {
       this.formError.set('Nombre y email son obligatorios.');
       return;
     }
-    if (!e && password.length < 6) {
-      this.formError.set('La contraseña debe tener al menos 6 caracteres.');
+    // Al editar, vacía significa que no se cambia.
+    if ((!e || password) && password.length < PASSWORD_MIN) {
+      this.formError.set(`La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`);
       return;
     }
     this.saving.set(true);

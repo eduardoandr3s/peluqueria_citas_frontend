@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService, SesionSustituidaError } from '../services/auth.service';
+import { esFalloDeConexion } from '../utils/http';
 
 /** Devuelve una copia de la petición con el header Authorization: Bearer <token>. */
 function conBearer(req: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
@@ -17,6 +18,8 @@ function conBearer(req: HttpRequest<unknown>, token: string): HttpRequest<unknow
  *  - Si la rotación funciona, reintenta la petición original con el token nuevo.
  *  - Si falla (refresh caducado/revocado, o credenciales cambiadas), cierra
  *    sesión y redirige al login.
+ *  - Si la rotación falla por la conexión, conserva la sesión: sin haber hablado con el servidor
+ *    no se sabe si sigue viva, y la siguiente petición volverá a intentarlo.
  *  - Si la sesión se cerró o cambió durante la rotación, no toca nada: la petición era de
  *    la sesión anterior, y cerrar aquí echaría a quien acabe de entrar.
  *
@@ -46,7 +49,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
         if (auth.getRefreshToken()) {
           return auth.refresh().pipe(
             catchError((refreshErr) => {
-              if (!(refreshErr instanceof SesionSustituidaError)) {
+              if (!esFalloDeConexion(refreshErr) && !(refreshErr instanceof SesionSustituidaError)) {
                 auth.logout();
                 router.navigate(['/login']);
               }

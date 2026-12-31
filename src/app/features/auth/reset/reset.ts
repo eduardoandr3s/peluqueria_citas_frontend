@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '@peluqueria/core';
+import { AuthService, PASSWORD_MIN } from '@peluqueria/core';
 import { AuthLayout } from '../auth-layout';
 
 @Component({
@@ -72,7 +72,7 @@ import { AuthLayout } from '../auth-layout';
               </button>
             </div>
             @if (showError('password')) {
-              <p class="mt-1 text-xs text-error">La contraseña debe tener al menos 6 caracteres.</p>
+              <p class="mt-1 text-xs text-error">La contraseña debe tener al menos {{ passwordMin }} caracteres.</p>
             }
           </div>
 
@@ -151,9 +151,11 @@ export class Reset {
   protected readonly errorMsg = signal<string | null>(null);
   protected readonly verPassword = signal(false);
 
+  protected readonly passwordMin = PASSWORD_MIN;
+
   protected readonly form = this.fb.nonNullable.group(
     {
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN)]],
       confirmar: ['', [Validators.required]],
     },
     { validators: passwordsCoinciden },
